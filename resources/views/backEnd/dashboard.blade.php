@@ -72,6 +72,32 @@
                                 <h3 class="mb-15">@lang('dashboard.welcome') - {{ @Auth::user()->school->school_name }} |
                                     {{ @Auth::user()->roles->name }}</h3>
                             @endif
+
+                            {{-- Which kind of school this deployment serves, said plainly on
+                                 the first screen. It decides how tuition is priced, how
+                                 enrolment runs and which menus exist, and until now the only
+                                 way to tell was to notice what was missing. An open padlock
+                                 means nobody has chosen yet - which is a thing to finish, not
+                                 a state to live in. --}}
+                            @php $typeLocked = schoolTypeLocked(); @endphp
+                            <p class="mb-0" style="font-size: 13px; color: #5c6a7a;">
+                                <span class="badge {{ isBasicEd() ? 'badge-info' : 'badge-primary' }}"
+                                    style="font-size: 12px; padding: 5px 10px;">
+                                    {{ isBasicEd()
+                                        ? __('system_settings.school_type_badge_basic')
+                                        : __('system_settings.school_type_badge_tertiary') }}
+                                </span>
+                                @if ($typeLocked)
+                                    <span class="ti-lock pl-2" style="font-size: 11px;"></span>
+                                    <span style="font-size: 12px;">
+                                        @lang('system_settings.school_type_locked_short')
+                                    </span>
+                                @else
+                                    <span class="pl-2" style="font-size: 12px; color: #8a5a12;">
+                                        @lang('system_settings.school_type_not_set')
+                                    </span>
+                                @endif
+                            </p>
                         </div>
                     </div>
                 </div>

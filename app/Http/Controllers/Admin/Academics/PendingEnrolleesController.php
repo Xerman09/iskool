@@ -24,10 +24,11 @@ use Illuminate\Support\Facades\Log;
  * that reading, already done: everyone on it can be invoiced right now, and the
  * button does it.
  *
- * Read-only by design. Raising the invoice stays with
- * AssignProgramController@generateInvoice, which the button posts to, so there
- * is one implementation of what an enrolment invoice is and this screen cannot
- * drift from it.
+ * For a college, raising the invoice stays with
+ * AssignProgramController@generateInvoice, which the button posts to. Basic
+ * education raises it through generate() below, which hands the work to the
+ * same enrollBasicEdLearner() admission used to call, so there is still one
+ * implementation of what a basic-education enrolment invoice is.
  */
 class PendingEnrolleesController extends Controller
 {
@@ -95,15 +96,24 @@ class PendingEnrolleesController extends Controller
                generateInvoice() would refuse. They are not this screen's work, but
                neither is anybody else's - nothing in the system lists them - so the
                count is carried through and shown above the table rather than
-               dropped silently. */
-            $awaitingRegistration = $records->filter(
+               dropped silently.
+
+               Basic education registers nothing: the year level is the load. Every
+               pending learner there is ready to bill, so nobody is held back. */
+            $basicEd = isBasicEd();
+
+            $awaitingRegistration = $basicEd ? collect() : $records->filter(
                 fn ($record) => $subjectCounts->get($record->student_id, 0) === 0
             );
 
             $rows = $records
-                ->filter(fn ($record) => $subjectCounts->get($record->student_id, 0) > 0)
-                ->map(function ($record) use ($subjectCounts, $semesters) {
+                ->filter(fn ($record) => $basicEd || $subjectCounts->get($record->student_id, 0) > 0)
+                ->map(function ($record) use ($subjectCounts, $semesters, $basicEd) {
                     $student = $record->studentDetail;
+
+                    if ($basicEd) {
+                        $this->priceAtRecordLevel($student, $record);
+                    }
 
                     /* What generating will bill, and what has to land before the
                        record flips to 'enrolled' (see FeesExtendedController). Shown
@@ -137,5 +147,118 @@ class PendingEnrolleesController extends Controller
             Toastr::error('Operation Failed', 'Failed');
             return redirect()->back();
         }
+    }
+
+    /**
+     * Raise the enrolment invoice for one or more basic-education learners.
+     *
+     * A college keeps AssignProgramController@generateInvoice, which checks subject
+     * registration first. Basic education has nothing to register, and Assign
+     * Program - the permission that route sits behind - is hidden there, so this
+     * queue carries its own. One learner opens their invoice for the down payment;
+     * several (a section just promoted) come back to the queue with a count.
+     */
+    public function generate(Request $request)
+    {
+        if (!isBasicEd()) {
+            abort(404);
+        }
+
+        $request->validate([
+            'student_ids' => 'required|array|min:1',
+            'student_ids.*' => 'integer',
+        ]);
+
+        $schoolId = auth()->user()->school_id;
+        $created = collect();
+        $alreadyBilled = 0;
+        $nothingToBill = [];
+
+        try {
+            /* This year's pending records, the same population the queue lists -
+               so a posted id for a learner already enrolled, or from another
+               school, is simply not found rather than billed again. */
+            $records = StudentRecord::where('school_id', $schoolId)
+                ->where('academic_id', getAcademicId())
+                ->where('is_promote', 0)
+                ->where('enrollment_status', 'pending')
+                ->whereIn('student_id', $request->student_ids)
+                ->with('studentDetail')
+                ->get()
+                ->filter(fn ($record) => optional($record->studentDetail)->id);
+
+            foreach ($records as $record) {
+                $student = $record->studentDetail;
+
+                $exists = FmFeesInvoice::where('school_id', $schoolId)
+                    ->where('record_id', $record->id)
+                    ->where('type', 'fees')
+                    ->exists();
+
+                if ($exists) {
+                    $alreadyBilled++;
+                    continue;
+                }
+
+                /* Billing is a write, so the corrected year level is kept: the
+                   balance summary and the student account read the same row. */
+                if ($this->priceAtRecordLevel($student, $record)) {
+                    $student->save();
+                }
+
+                $invoice = $this->enrollBasicEdLearner($student, $record);
+
+                if ($invoice) {
+                    $created->push($invoice);
+                } else {
+                    $nothingToBill[] = $student->full_name;
+                }
+            }
+
+            if ($created->count() === 1 && count($request->student_ids) === 1) {
+                Toastr::success(__('academics.pending_generated_one'), 'Success');
+
+                return redirect()->route('fees.fees-invoice-view', ['id' => $created->first()->id, 'state' => 'view']);
+            }
+
+            if ($created->isNotEmpty()) {
+                Toastr::success(__('academics.pending_generated_many', ['count' => $created->count()]), 'Success');
+            }
+            if ($alreadyBilled) {
+                Toastr::info(__('academics.pending_already_billed', ['count' => $alreadyBilled]), 'Info');
+            }
+            if ($nothingToBill) {
+                /* Not an error in the learner: the school has not set tuition or
+                   fees for that year level yet. Named, so the gap can be fixed. */
+                Toastr::warning(__('academics.pending_nothing_to_bill', ['names' => implode(', ', $nothingToBill)]), 'Warning');
+            }
+
+            return redirect()->route('pending-enrollees');
+        } catch (\Exception $e) {
+            Log::error(__METHOD__ . ': ' . $e->getMessage(), ['exception' => $e]);
+            Toastr::error('Operation Failed', 'Failed');
+            return redirect()->back();
+        }
+    }
+
+    /**
+     * Price a basic-education learner at the year level of this year's record.
+     *
+     * The breakdown reads the student row's class_id, which promotion only began
+     * advancing for basic education with this change - learners promoted before
+     * it still carry the year level they were admitted to. The record is what this
+     * year's enrolment is for, so it wins. Changes the model in memory and says
+     * whether it did; the caller decides whether to keep it.
+     */
+    private function priceAtRecordLevel($student, StudentRecord $record)
+    {
+        if ($record->class_id && (int) $student->class_id !== (int) $record->class_id) {
+            $student->class_id = $record->class_id;
+            $student->unsetRelation('class');
+
+            return true;
+        }
+
+        return false;
     }
 }

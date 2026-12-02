@@ -572,7 +572,10 @@ class SmStudentPromoteController extends Controller
                             // University-flow students (course/curriculum assigned) aren't tracked via
                             // StudentRecord.class_id for enrollment purposes - advance their own row so
                             // subject self-registration sees the new year level.
-                            if ($current_student->course_id && $current_student->curriculum_version_id) {
+                            // Basic education too: its fees are priced off the learner's
+                            // year level, so a row left on the old one bills Grade 8 at
+                            // Grade 7's tuition.
+                            if (isBasicEd() || ($current_student->course_id && $current_student->curriculum_version_id)) {
                                 $current_student->class_id = gv($student_data, 'class');
                                 $current_student->academic_id = $request->promote_session;
                                 $current_student->save();

@@ -1047,15 +1047,15 @@ class SmStudentAdmissionController extends Controller
             $this->assignDirectFees($studentRecord->id, $studentRecord->class_id, $studentRecord->section_id, null);
         }
 
-        // Basic education enrols at admission. There is no program to assign and no
-        // subjects for the learner to register, so the invoice that gates enrolment is
-        // raised right here instead of on three more screens. Does nothing on a
-        // college deployment, or before the school has finished setting its fees up.
-        if (isBasicEd()) {
-            $learner = SmStudent::find($request->student_id);
-            if ($learner) {
-                $this->enrollBasicEdLearner($learner, $studentRecord);
-            }
+        // Basic education joins the Pending Enrollees queue here, the way a college
+        // student does after registering subjects - but nothing is billed yet. The
+        // registrar raises the invoice from that queue once the learner is confirmed
+        // to be attending. Billing on save charged every promoted learner, including
+        // the ones who transferred out over the break, and priced them at the year
+        // level they were leaving.
+        if (isBasicEd() && $studentRecord->enrollment_status === null) {
+            $studentRecord->enrollment_status = 'pending';
+            $studentRecord->save();
         }
 
         $groups = \Modules\Chat\Entities\Group::where([

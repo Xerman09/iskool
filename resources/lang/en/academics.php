@@ -425,6 +425,13 @@ return[
     'pending_enrollees_hint' => 'Registration done, nothing billed yet. Generating the invoice is all that is left.',
     'no_pending_enrollees' => 'No invoices are waiting to be generated.',
     'pending_enrollees_count' => ':count waiting',
+    'pending_enrollees_hint_basic' => 'Admitted or promoted, nothing billed yet. Confirm the learner is coming back, then generate the invoice - one at a time or tick several.',
+    'generate_selected' => 'Generate Invoices for Selected',
+    'pending_none_selected' => 'Tick at least one learner first.',
+    'pending_generated_one' => 'Invoice generated. Collect the down payment below to enroll this learner.',
+    'pending_generated_many' => ':count invoice(s) generated.',
+    'pending_already_billed' => ':count learner(s) already had an invoice and were skipped.',
+    'pending_nothing_to_bill' => 'Nothing to bill yet for :names - no tuition or fees are set for their year level. Set them under Academics > Assign Tuition and Fees > Fees Type.',
     'awaiting_registration_note' => ':count student(s) have been assigned a program but have not registered subjects yet, so there is nothing to bill them for.',
 
     // Registrar-side counterpart of the student's Enroll in Subjects screen.

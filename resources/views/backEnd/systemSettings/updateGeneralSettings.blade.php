@@ -470,22 +470,53 @@
                                     </div>
                                 </div>
                             @endif
+                            @php $typeLocked = schoolTypeLocked(); @endphp
                             <div class="row mb-30">
                                 <div class="col-lg-6 d-flex relation-button flex-wrap gap-20 mb-15">
                                     <p class="text-uppercase mb-0">@lang('system_settings.school_type')</p>
                                     <div class="d-flex radio-btn-flex">
+                                        {{-- Disabled once chosen. The refusal itself is in the
+                                             controller - this only shows it, because a disabled
+                                             control is something a direct post walks past. --}}
                                         <div class="mr-20">
-                                            <input type="radio" name="school_type" id="school_type_basic_ed" value="basic_ed" class="common-radio relationButton" {{@$editData->school_type == "basic_ed"? 'checked': ''}}>
+                                            <input type="radio" name="school_type" id="school_type_basic_ed" value="basic_ed" class="common-radio relationButton" {{@$editData->school_type == "basic_ed"? 'checked': ''}} {{ $typeLocked ? 'disabled' : '' }}>
                                             <label for="school_type_basic_ed">@lang('system_settings.basic_education')</label>
                                         </div>
                                         <div class="mr-20">
-                                            <input type="radio" name="school_type" id="school_type_tertiary" value="tertiary" class="common-radio relationButton" {{@$editData->school_type != "basic_ed"? 'checked': ''}}>
+                                            <input type="radio" name="school_type" id="school_type_tertiary" value="tertiary" class="common-radio relationButton" {{@$editData->school_type != "basic_ed"? 'checked': ''}} {{ $typeLocked ? 'disabled' : '' }}>
                                             <label for="school_type_tertiary">@lang('system_settings.tertiary')</label>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="col-lg-6 mb-15">
-                                    <p class="mb-0">@lang('system_settings.school_type_hint')</p>
+                                    @if ($typeLocked)
+                                        {{-- Say when and why. A control greyed out without a
+                                             reason reads as a fault in the page. --}}
+                                        <p class="mb-0">
+                                            <span class="ti-lock pr-1"></span>
+                                            <strong>{{ __('system_settings.school_type_locked', [
+                                                'date' => \Carbon\Carbon::parse(schoolTypeLockedAt())->format('M d, Y'),
+                                            ]) }}</strong>
+                                        </p>
+                                        <p class="mb-0 text-muted" style="font-size: 12px;">
+                                            @lang('system_settings.school_type_locked_why')
+                                        </p>
+                                    @else
+                                        <p class="mb-0">@lang('system_settings.school_type_hint')</p>
+                                        <p class="mb-0" style="font-size: 12px; color: #8a5a12;">
+                                            <strong>@lang('system_settings.school_type_once')</strong>
+                                        </p>
+                                        {{-- The lock is its own act, not a consequence of
+                                             pressing Save on a form of forty fields. Until
+                                             this is ticked the type still moves, which is
+                                             what a school being set up needs. --}}
+                                        <div class="mt-10">
+                                            <input type="checkbox" name="lock_school_type" id="lock_school_type" value="1" class="common-checkbox">
+                                            <label for="lock_school_type" style="font-size: 12px;">
+                                                @lang('system_settings.school_type_confirm')
+                                            </label>
+                                        </div>
+                                    @endif
                                 </div>
                             </div>
                             <div class="row mb-30">

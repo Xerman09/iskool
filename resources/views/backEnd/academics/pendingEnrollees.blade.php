@@ -23,7 +23,15 @@
 
         {{-- Basic education has no programs, so the filter that narrows by one is
              skipped there, as is the Program column below. --}}
-        @php $showProgram = !isBasicEd(); @endphp
+        {{-- Basic education also drops Term and Subjects: the invoice covers the
+             school year, and the year level is the subject load. In their place it
+             gets a tick column, because a promoted section arrives here all at once
+             and is billed together. --}}
+        @php
+            $basicEd = isBasicEd();
+            $showProgram = !$basicEd;
+            $showLoad = !$basicEd;
+        @endphp
 
         <div class="row">
             <div class="col-lg-12">
@@ -36,7 +44,7 @@
                             @lang('academics.pending_enrollees')
                             <span class="badge badge-warning">{{ __('academics.pending_enrollees_count', ['count' => $rows->count()]) }}</span>
                         </h3>
-                        <p class="text-muted mb-0">@lang('academics.pending_enrollees_hint')</p>
+                        <p class="text-muted mb-0">{{ $basicEd ? __('academics.pending_enrollees_hint_basic') : __('academics.pending_enrollees_hint') }}</p>
                     </div>
 
                     {{-- One toolbar line: the criteria on the left, and DataTables' own
@@ -56,6 +64,11 @@
                                     @endforeach
                                 </select>
                             {{ Form::close() }}
+                            @endif
+                            @if($basicEd && $rows->count() > 0)
+                            <button type="button" class="primary-btn small fix-gr-bg" onclick="generateSelected()">
+                                @lang('academics.generate_selected')
+                            </button>
                             @endif
                         </div>
                         <div id="pendingToolbarRight" class="d-flex align-items-center"></div>
@@ -91,14 +104,22 @@
                                     <thead>
                                         <tr>
                                             <th>@lang('common.sl')</th>
+                                            @if($basicEd)
+                                            <th>
+                                                <input type="checkbox" id="peCheckAll" class="common-checkbox">
+                                                <label for="peCheckAll"></label>
+                                            </th>
+                                            @endif
                                             <th>@lang('academics.student')</th>
                                             <th>@lang('student.admission_no')</th>
                                             @if($showProgram)
                                             <th>@lang('academics.program')</th>
                                             @endif
                                             <th>@lang('academics.year_level')</th>
+                                            @if($showLoad)
                                             <th>{{ termLabel() }}</th>
                                             <th>@lang('academics.subjects')</th>
+                                            @endif
                                             <th>@lang('accounts.amount')</th>
                                             <th>@lang('academics.down_payment')</th>
                                             <th>@lang('student.action')</th>
@@ -109,14 +130,22 @@
                                         @php $student = $row['student']; @endphp
                                         <tr>
                                             <td>{{ $key + 1 }}</td>
+                                            @if($basicEd)
+                                            <td>
+                                                <input type="checkbox" id="pe_{{ $student->id }}" class="common-checkbox pe-check" value="{{ $student->id }}">
+                                                <label for="pe_{{ $student->id }}"></label>
+                                            </td>
+                                            @endif
                                             <td>{{ $student->full_name }}</td>
                                             <td>{{ $student->admission_no }}</td>
                                             @if($showProgram)
                                             <td>{{ optional($student->course)->course_name ?: '-' }}</td>
                                             @endif
                                             <td>{{ optional($row['record']->class)->class_name ?: '-' }}</td>
+                                            @if($showLoad)
                                             <td>{{ $row['semester'] ?: '-' }}</td>
                                             <td>{{ $row['subjectCount'] }}</td>
+                                            @endif
                                             <td>{{ $row['totalAmount'] === null ? '-' : (currency_format($row['totalAmount']) ?: number_format($row['totalAmount'], 2)) }}</td>
                                             <td>{{ $row['downPayment'] === null ? '-' : (currency_format($row['downPayment']) ?: number_format($row['downPayment'], 2)) }}</td>
                                             <td>
@@ -129,7 +158,7 @@
                                                         onclick="generateInvoice({{ $student->id }}); return false;">
                                                         @lang('academics.generate_invoice')
                                                     </a>
-                                                    @if(userPermission('admin-subject-registration'))
+                                                    @if(!$basicEd && userPermission('admin-subject-registration'))
                                                         <a class="dropdown-item"
                                                             href="{{ route('admin-subject-registration', ['student_id' => $student->id]) }}">
                                                             @lang('academics.enroll_student_in_subjects')
@@ -161,19 +190,58 @@
 {{-- One form for the whole page rather than one per row. Generating is a write, so
      it has to be a POST with a token; a dropdown holds links, so the link fills this
      in and submits it. --}}
+{{-- Basic education posts a list of ids to its own route, so one learner and a
+     ticked section go through the same door. --}}
+@if($basicEd)
+{{ Form::open(['route' => 'pending-enrollees-generate', 'method' => 'POST', 'id' => 'generateInvoiceForm']) }}
+    <div id="generateInvoiceIds"></div>
+{{ Form::close() }}
+@else
 {{ Form::open(['route' => 'assign-program-generate-invoice', 'method' => 'POST', 'id' => 'generateInvoiceForm']) }}
     <input type="hidden" name="student_id" id="generateInvoiceStudentId">
 {{ Form::close() }}
+@endif
 @endsection
 
 @include('backEnd.partials.data_table_js')
 
 @push('script')
 <script>
+    var pendingBasicEd = @json($basicEd);
+
+    function postStudentIds(ids) {
+        var $box = $('#generateInvoiceIds').empty();
+        $.each(ids, function (i, id) {
+            $box.append($('<input>', { type: 'hidden', name: 'student_ids[]', value: id }));
+        });
+        $('#generateInvoiceForm').submit();
+    }
+
     function generateInvoice(studentId) {
+        if (pendingBasicEd) {
+            postStudentIds([studentId]);
+            return;
+        }
         $('#generateInvoiceStudentId').val(studentId);
         $('#generateInvoiceForm').submit();
     }
+
+    /* Read through DataTables rather than the DOM, so a tick on page 2 still
+       counts after paging back to page 1. */
+    function generateSelected() {
+        var table = $('#pendingEnrolleesTable').DataTable();
+        var ids = table.$('input.pe-check:checked').map(function () { return this.value; }).get();
+        if (!ids.length) {
+            toastr.warning(@json(__('academics.pending_none_selected')));
+            return;
+        }
+        postStudentIds(ids);
+    }
+
+    $(document).on('change', '#peCheckAll', function () {
+        var table = $('#pendingEnrolleesTable').DataTable();
+        table.$('input.pe-check', { search: 'applied' }).prop('checked', this.checked);
+    });
 
     $(document).ready(function () {
         if (!$('#pendingEnrolleesTable').length) {
@@ -189,8 +257,12 @@
             bDestroy: true,
             responsive: true,
             /* The Action column holds a dropdown, so it is never sorted on and
-               never exported - a menu is not a value. */
-            columnDefs: [{ orderable: false, targets: -1 }],
+               never exported - a menu is not a value. The tick column is the same,
+               and is kept visible on narrow screens so it never folds away. */
+            columnDefs: pendingBasicEd
+                ? [{ orderable: false, targets: -1, responsivePriority: 1 },
+                   { orderable: false, targets: 1, responsivePriority: 1, className: 'noExport' }]
+                : [{ orderable: false, targets: -1 }],
             language: {
                 search: "<i class='ti-search'></i>",
                 searchPlaceholder: window.jsLang('quick_search'),
@@ -205,19 +277,19 @@
                     extend: 'copyHtml5',
                     text: '<i class="fa fa-files-o"></i>',
                     titleAttr: window.jsLang('copy_table'),
-                    exportOptions: { columns: ':not(:last-child)' }
+                    exportOptions: { columns: ':not(:last-child):not(.noExport)' }
                 },
                 {
                     extend: 'excelHtml5',
                     text: '<i class="fa fa-file-excel-o"></i>',
                     titleAttr: window.jsLang('export_to_excel'),
-                    exportOptions: { columns: ':not(:last-child)' }
+                    exportOptions: { columns: ':not(:last-child):not(.noExport)' }
                 },
                 {
                     extend: 'print',
                     text: '<i class="fa fa-print"></i>',
                     titleAttr: window.jsLang('print'),
-                    exportOptions: { columns: ':not(:last-child)' }
+                    exportOptions: { columns: ':not(:last-child):not(.noExport)' }
                 }
             ]
         });

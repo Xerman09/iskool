@@ -4454,6 +4454,56 @@ if (!function_exists('schoolType')) {
     }
 }
 
+if (!function_exists('schoolTypeLockedAt')) {
+    /**
+     * When the school type was deliberately chosen, or null while it is still
+     * open to change.
+     *
+     * Read from the database rather than from generalSetting(), which is held in
+     * the session: the moment this matters is the save that sets it, and a
+     * session cached before that save would report the setting still open and
+     * let the next save through.
+     */
+    function schoolTypeLockedAt()
+    {
+        if (!Auth::check()) {
+            return null;
+        }
+
+        /* Read every time rather than held. The value transitions once in the
+           life of a deployment, and the one request where that happens is the
+           request that must not see a stale copy - which is exactly what a cache
+           would hand it. One indexed read is not worth the risk. */
+        if (!\Illuminate\Support\Facades\Schema::hasColumn('sm_general_settings', 'school_type_locked_at')) {
+            return null;
+        }
+
+        return \Illuminate\Support\Facades\DB::table('sm_general_settings')
+            ->where('school_id', Auth::user()->school_id)
+            ->value('school_type_locked_at');
+    }
+}
+
+if (!function_exists('schoolTypeLocked')) {
+    /**
+     * True once the school type has been chosen and may no longer be changed.
+     *
+     * Closing it is not fussiness. Subjects are stamped with the programme they
+     * belong to, so a tertiary curriculum built before the switch becomes
+     * invisible to the basic-education screens afterwards - and a tertiary
+     * invoice, priced per unit, is read as a flat amount. Neither has anything
+     * that translates back.
+     *
+     * Support can reopen it from the server with iskoolify:school-type --force,
+     * which is deliberate, logged, and not one click away from an admin who was
+     * looking for a different setting.
+     */
+    function schoolTypeLocked()
+    {
+        return schoolTypeLockedAt() !== null;
+    }
+}
+
 if (!function_exists('isBasicEd')) {
     /**
      * True on a preschool-through-high-school deployment, where the year level

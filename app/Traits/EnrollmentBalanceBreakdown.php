@@ -200,13 +200,15 @@ trait EnrollmentBalanceBreakdown
     }
 
     /**
-     * Raise the enrollment invoice for a basic-education learner at admission.
+     * Raise the enrollment invoice for a basic-education learner.
      *
      * A college takes five screens to enroll someone: admit, assign a program, let the
-     * student register subjects, generate the invoice, collect. None of those middle
-     * steps mean anything here - there is no program to assign and the curriculum
-     * already decides the subject load - so admission carries the whole thing. The
-     * registrar fills one form and the learner comes out invoiced and pending.
+     * student register subjects, generate the invoice, collect. The two middle steps
+     * mean nothing here - there is no program to assign and the curriculum already
+     * decides the subject load - so admission or promotion leaves the learner pending,
+     * and Pending Enrollees calls this once the registrar confirms they are attending
+     * (PendingEnrolleesController::generate). It is not called on save: that billed
+     * every promoted learner, including those who had left over the break.
      *
      * Returns the invoice, or null when there is nothing to bill yet: no grade level
      * on the record, or no fees defined against that grade level, which is simply a

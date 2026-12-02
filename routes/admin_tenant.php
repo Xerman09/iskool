@@ -300,9 +300,11 @@ Route::group(['middleware' => ['XSS', 'subscriptionAccessUrl']], function () {
         Route::post('payment-plan-assign-update', ['as' => 'payment-plan-assign-update', 'uses' => 'Admin\Academics\PaymentPlanAssignController@update'])->middleware('userRolePermission:payment-plan-assign');
 
         // Everyone whose StudentRecord is still 'pending' this year, so reception stops
-        // hunting for them down the Assign Program table. Read-only: the Generate Invoice
-        // button on it posts to assign-program-generate-invoice above.
+        // hunting for them down the Assign Program table. A college's Generate Invoice
+        // posts to assign-program-generate-invoice above; basic education posts to
+        // pending-enrollees-generate, one learner or a whole promoted section at once.
         Route::get('pending-enrollees', ['as' => 'pending-enrollees', 'uses' => 'Admin\Academics\PendingEnrolleesController@index'])->middleware('userRolePermission:pending-enrollees');
+        Route::post('pending-enrollees-generate', ['as' => 'pending-enrollees-generate', 'uses' => 'Admin\Academics\PendingEnrolleesController@generate'])->middleware('userRolePermission:pending-enrollees');
 
         // The registrar enrolling a student into blocks at the counter - same rules as the
         // student's own student-subject-registration (routes/student.php), same trait.

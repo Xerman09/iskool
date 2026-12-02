@@ -1261,7 +1261,27 @@ class SmSystemSettingController extends Controller
             $generalSettData->multiple_roll  = $request->multiple_roll;
             $generalSettData->direct_fees_assign  = $request->direct_fees_assign;
             $generalSettData->result_type  = $request->result_type;
-            $generalSettData->school_type  = $request->school_type ?: $generalSettData->school_type;
+            /* Chosen once, then closed. A disabled radio is not a lock - a direct
+               post would walk straight past it - so the refusal lives here, and
+               the screen's disabled control is only how it is explained.
+
+               Closing it is a separate, ticked decision rather than a side effect
+               of saving: this form carries the logo, the school name and forty
+               other fields, and an administrator who came to change one of those
+               must not walk out having frozen the school's type by accident. So
+               while it is open the value still moves freely, and only the confirm
+               box sets the stamp.
+
+               Support reopens it from the server with iskoolify:school-type --force. */
+            if (!schoolTypeLocked()) {
+                if ($request->school_type) {
+                    $generalSettData->school_type = $request->school_type;
+                }
+
+                if ($request->lock_school_type) {
+                    $generalSettData->school_type_locked_at = now();
+                }
+            }
             $generalSettData->with_guardian  = $request->with_guardian;
             $generalSettData->due_fees_login  = $request->due_fees_login;
             /* Coalesced rather than taken straight: the amount field is hidden while
