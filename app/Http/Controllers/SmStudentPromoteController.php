@@ -598,6 +598,11 @@ class SmStudentPromoteController extends Controller
                         $graduate->student_id = $student_record->student_id;
                         $graduate->record_id = $student_record->id;
 
+                        /* Which programme was finished. The masteral guard asks this
+                           record, not the programme the student is in later - and a
+                           graduation with no programme recorded does not count. */
+                        $graduate->course_id = optional($student_record->student)->course_id;
+
                         $graduate->school_id = Auth::user()->school_id;
                         $graduate->created_by = Auth::id();
                         $graduate->created_at = now();

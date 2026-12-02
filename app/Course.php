@@ -12,6 +12,47 @@ class Course extends Model
     protected $guarded = ['id'];
 
     /**
+     * Every kind of programme the school may offer, in the order a prospectus
+     * would list them: shortest and least prerequisite first.
+     *
+     * One list, read by the validator, the Programs form, the Assign Program
+     * dropdown and every badge. It used to be four separate literals plus a
+     * database enum, which is five places to edit and five chances to forget
+     * one - and the enum made each new category a schema change on a table read
+     * by most of the academic screens.
+     *
+     * Only one of these carries a rule: see Graduate::hasUndergraduateDegree().
+     * The rest are descriptive, and a student picks among them freely.
+     */
+    public static function levels()
+    {
+        return [
+            'vocational'    => 'academics.vocational',
+            'associate'     => 'academics.associate',
+            'undergraduate' => 'academics.undergraduate',
+            'graduate'      => 'academics.graduate',
+        ];
+    }
+
+    public static function levelKeys()
+    {
+        return array_keys(self::levels());
+    }
+
+    /**
+     * The translated name of this programme's category.
+     *
+     * Falls back to the stored value so a row written before a category was
+     * renamed, or by a migration, still reads as something rather than blank.
+     */
+    public function levelLabel()
+    {
+        $levels = self::levels();
+
+        return isset($levels[$this->level]) ? __($levels[$this->level]) : (string) $this->level;
+    }
+
+    /**
      * Every program a person may actually pick.
      *
      * basicEdProgram() keeps one hidden row per basic-education deployment, so that

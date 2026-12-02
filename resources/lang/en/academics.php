@@ -149,6 +149,8 @@ return[
     'program_name' => 'Program Name',
     'program_code' => 'Program Code',
     'program_level' => 'Program Level',
+    'vocational' => 'Vocational / Certificate',
+    'associate' => 'Associate',
     'undergraduate' => 'Undergraduate',
     'graduate' => 'Graduate',
     'must_graduate_undergrad_first' => 'This student must graduate from an undergraduate program before being assigned a graduate-level program.',

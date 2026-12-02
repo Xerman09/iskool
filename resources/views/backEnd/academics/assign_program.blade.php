@@ -32,7 +32,10 @@
                                 <select class="primary_select form-control{{ @$errors->has('course_id') ? ' is-invalid' : '' }}" name="course_id" id="assignProgramCourseSelect" required>
                                     <option value="">@lang('academics.program') *</option>
                                     @foreach($courses as $c)
-                                    <option value="{{$c->id}}" data-level="{{$c->level}}">{{$c->course_name}} @if($c->level == 'graduate')(@lang('academics.graduate'))@endif</option>
+                                    {{-- The category is named on the option for everything
+                                         except undergraduate, which is the ordinary case and
+                                         would only add noise to every row. --}}
+                                    <option value="{{$c->id}}" data-level="{{$c->level}}">{{$c->course_name}}@if($c->level != 'undergraduate') ({{ $c->levelLabel() }})@endif</option>
                                     @endforeach
                                 </select>
                                 <small class="text-muted" id="graduateProgramHint" style="display:none;">@lang('academics.must_graduate_undergrad_first')</small>
@@ -122,10 +125,8 @@
                                             <td valign="top">{{$s->admission_no}}</td>
                                             <td valign="top">{{ optional($s->course)->course_name }}</td>
                                             <td valign="top">
-                                                @if(optional($s->course)->level == 'graduate')
-                                                    <span class="badge badge-info">@lang('academics.graduate')</span>
-                                                @elseif($s->course)
-                                                    <span class="badge badge-secondary">@lang('academics.undergraduate')</span>
+                                                @if($s->course && $s->course->id)
+                                                    <span class="badge {{ $s->course->level == 'graduate' ? 'badge-info' : 'badge-secondary' }}">{{ $s->course->levelLabel() }}</span>
                                                 @else
                                                     -
                                                 @endif
@@ -246,9 +247,12 @@
     bindStatusSwitch('.program_status_switch', "{{ route('assign-program-status-update') }}", 'program_status');
     bindStatusSwitch('.alumni_status_switch', "{{ route('assign-program-alumni-status-update') }}", 'alumni_active_status');
 
-    // A graduate-level Program only stays selectable once the chosen student has
-    // actually graduated from an undergraduate one - mirrors the server-side
-    // guard in AssignProgramController::store(), just enforced before the click.
+    // A graduate-level Program only stays selectable once the chosen student
+    // actually holds a bachelor's degree - mirrors the server-side guard in
+    // AssignProgramController::store(), just enforced before the click.
+    //
+    // Only graduate is gated. Vocational, associate and undergraduate programmes
+    // are a free choice, so nothing here needs to know they exist.
     function refreshGraduateProgramOptions() {
         var studentSelect = $('#assignProgramStudentSelect');
         var courseSelect = $('#assignProgramCourseSelect');
