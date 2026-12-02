@@ -39,16 +39,12 @@ class AssignProgramController extends Controller
             $students = SmStudent::where('school_id', $schoolId)->with('course')->orderBy('first_name')->get();
 
             // So the Program dropdown can hide graduate-level programs for anyone
-            // who hasn't actually graduated from an undergraduate one yet - the
-            // same rule store() enforces, just surfaced before the click instead
-            // of after.
-            $graduatedStudentIds = \App\Models\Graduate::whereIn('student_id', $students->pluck('id'))
-                ->distinct()
-                ->pluck('student_id');
+            // who does not yet hold a bachelor's degree - the same rule store()
+            // enforces, just surfaced before the click instead of after.
+            $degreeHolderIds = \App\Models\Graduate::undergraduateDegreeHolders($students->pluck('id'));
 
-            $students->each(function ($s) use ($graduatedStudentIds) {
-                $s->hasGraduated = $graduatedStudentIds->contains($s->id)
-                    && optional($s->course)->level === 'undergraduate';
+            $students->each(function ($s) use ($degreeHolderIds) {
+                $s->hasGraduated = $degreeHolderIds->contains($s->id);
             });
 
             $assignedStudents = SmStudent::where('school_id', $schoolId)
@@ -122,11 +118,15 @@ class AssignProgramController extends Controller
 
             $newCourse = Course::where('school_id', auth()->user()->school_id)->find($request->course_id);
 
-            if ($newCourse && $newCourse->level === 'graduate') {
-                $previousCourse = Course::where('school_id', auth()->user()->school_id)->find($previousCourseId);
-                $hasGraduated = \App\Models\Graduate::where('student_id', $student->id)->exists();
+            /* The only rule the programme categories carry. Vocational, associate
+               and undergraduate programmes are a free choice; a graduate one is
+               not, until a bachelor's degree has actually been finished.
 
-                if (!$hasGraduated || !$previousCourse || $previousCourse->level !== 'undergraduate') {
+               Asked of the graduation record, not of the programme the student
+               happens to be in now - a bachelor's graduate who then takes a short
+               vocational course still holds the degree. */
+            if ($newCourse && $newCourse->level === 'graduate') {
+                if (!\App\Models\Graduate::hasUndergraduateDegree($student->id)) {
                     Toastr::error(__('academics.must_graduate_undergrad_first'), 'Failed');
                     return redirect()->back();
                 }

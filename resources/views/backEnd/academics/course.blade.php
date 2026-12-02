@@ -79,9 +79,13 @@
                                 <div class="row mt-15">
                                     <div class="col-lg-12">
                                         <label class="primary_input_label" for="">@lang('academics.program_level') <span class="text-danger"> *</span></label>
+                                        {{-- Driven off Course::levels() so a new category
+                                             appears here without touching this file. --}}
                                         <select class="primary_select form-control{{ @$errors->has('level') ? ' is-invalid' : '' }}" name="level">
-                                            <option value="undergraduate" {{ (isset($course) ? $course->level : old('level')) == 'undergraduate' ? 'selected' : '' }}>@lang('academics.undergraduate')</option>
-                                            <option value="graduate" {{ (isset($course) ? $course->level : old('level')) == 'graduate' ? 'selected' : '' }}>@lang('academics.graduate')</option>
+                                            @php $chosen = isset($course) ? $course->level : (old('level') ?: 'undergraduate'); @endphp
+                                            @foreach (\App\Course::levels() as $value => $langKey)
+                                                <option value="{{ $value }}" {{ $chosen == $value ? 'selected' : '' }}>@lang($langKey)</option>
+                                            @endforeach
                                         </select>
                                         @if ($errors->has('level'))
                                             <span class="text-danger">{{ @$errors->first('level') }}</span>
@@ -160,11 +164,7 @@
                                             <td>{{@$course->course_name}}</td>
                                             <td>{{@$course->course_code}}</td>
                                             <td>
-                                                @if($course->level == 'graduate')
-                                                    <span class="badge badge-info">@lang('academics.graduate')</span>
-                                                @else
-                                                    <span class="badge badge-secondary">@lang('academics.undergraduate')</span>
-                                                @endif
+                                                <span class="badge {{ $course->level == 'graduate' ? 'badge-info' : 'badge-secondary' }}">{{ $course->levelLabel() }}</span>
                                             </td>
                                             <td>{{$course->price_per_unit ? currency_format($course->price_per_unit) ?: number_format($course->price_per_unit, 2) : '-'}}</td>
                                             <td>
