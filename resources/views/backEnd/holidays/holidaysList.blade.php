@@ -278,12 +278,12 @@
                                                 <x-drop-down>
                                                     @if (userPermission("holiday-edit"))
                                                     <a class="dropdown-item"
-                                                        href="{{ url('holiday/' . $value->id . '/edit') }}">@lang('common.edit')</a>
+                                                        href="{{ route('holiday-edit', $value->id) }}">@lang('common.edit')</a>
                                                     @endif
                                                     @if (userPermission("delete-holiday-data-view"))
                                                     <a class="deleteUrl dropdown-item" data-modal-size="modal-md"
                                                         title="@lang('system_settings.delete_holiday')"
-                                                        href="{{ url('delete-holiday-data-view/' . $value->id) }}">@lang('common.delete')</a>
+                                                        href="{{ route('delete-holiday-data-view', $value->id) }}">@lang('common.delete')</a>
                                                     @endif
                                                     @if ($value->upload_image_file != '')
                                                     <a class="dropdown-item" href="{{ url($value->upload_image_file) }}"

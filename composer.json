@@ -42,6 +42,7 @@
         "spondonit/laravel-fcm-notification": "dev-main",
         "spondonit/rpclient": "^1.0",
         "spondonit/school-service": "^1.2",
+        "sqids/sqids": "^0.5.0",
         "stripe/stripe-php": "^7.37",
         "symfony/polyfill-php70": "^1.18.1",
         "tarsoft/toyyibpay": "^0.2.1",

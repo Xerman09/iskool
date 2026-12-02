@@ -12,14 +12,14 @@ Route::group(['middleware' => ['subdomain']], function () {
         //Fees Group
         Route::get('fees-group', [FeesController::class, 'feesGroup'])->name('fees.fees-group')->middleware('userRolePermission:fees.fees-group');
         Route::post('fees-group-store', [FeesController::class, 'feesGroupStore'])->name('fees.fees-group-store')->middleware('userRolePermission:fees.fees-group-store');
-        Route::get('fees-group-edit/{id}', [FeesController::class, 'feesGroupEdit'])->name('fees.fees-group-edit');
+        Route::get('fees-group-edit/{id}', [FeesController::class, 'feesGroupEdit'])->name('fees.fees-group-edit')->middleware('opaque.id');
         Route::post('fees-group-update', [FeesController::class, 'feesGroupUpdate'])->name('fees.fees-group-update')->middleware('userRolePermission:fees.fees-group-edit');
         Route::post('fees-group-delete', [FeesController::class, 'feesGroupDelete'])->name('fees.fees-group-delete')->middleware('userRolePermission:fees.fees-group-delete');
 
         //Fees Type
         Route::get('fees-type', [FeesController::class, 'feesType'])->name('fees.fees-type')->middleware('userRolePermission:fees.fees-type');
         Route::post('fees-type-store', [FeesController::class, 'feesTypeStore'])->name('fees.fees-type-store')->middleware('userRolePermission:fees.fees-type-store');
-        Route::get('fees-type-edit/{id}', [FeesController::class, 'feesTypeEdit'])->name('fees.fees-type-edit');
+        Route::get('fees-type-edit/{id}', [FeesController::class, 'feesTypeEdit'])->name('fees.fees-type-edit')->middleware('opaque.id');
         Route::post('fees-type-update', [FeesController::class, 'feesTypeUpdate'])->name('fees.fees-type-update')->middleware('userRolePermission:fees.fees-type-edit');
         Route::post('fees-type-delete', [FeesController::class, 'feesTypeDelete'])->name('fees.fees-type-delete')->middleware('userRolePermission:fees.fees-type-delete');
 
@@ -27,20 +27,20 @@ Route::group(['middleware' => ['subdomain']], function () {
         Route::get('fees-invoice-list', [FeesController::class, 'feesInvoiceList'])->name('fees.fees-invoice-list')->middleware('userRolePermission:fees.fees-invoice-list');
         Route::get('fees-invoice', [FeesController::class, 'feesInvoice'])->name('fees.fees-invoice');
         Route::post('fees-invoice-store', [FeesController::class, 'feesInvoiceStore'])->name('fees.fees-invoice-store')->middleware('userRolePermission:fees.fees-invoice-store');
-        Route::get('fees-invoice-edit/{id}', [FeesController::class, 'feesInvoiceEdit'])->name('fees.fees-invoice-edit');
+        Route::get('fees-invoice-edit/{id}', [FeesController::class, 'feesInvoiceEdit'])->name('fees.fees-invoice-edit')->middleware('opaque.id');
         Route::post('fees-invoice-update', [FeesController::class, 'feesInvoiceUpdate'])->name('fees.fees-invoice-update')->middleware('userRolePermission:fees.fees-invoice-edit');
-        Route::get('fees-invoice-view/{id}/{state}', [FeesController::class, 'feesInvoiceView'])->name('fees.fees-invoice-view');
+        Route::get('fees-invoice-view/{id}/{state}', [FeesController::class, 'feesInvoiceView'])->name('fees.fees-invoice-view')->middleware('opaque.id');
         Route::post('fees-invoice-delete', [FeesController::class, 'feesInvoiceDelete'])->name('fees.fees-invoice-delete')->middleware('userRolePermission:fees.fees-invoice-delete');
         Route::post('fees-payment-store', [FeesController::class, 'feesPaymentStore'])->name('fees.fees-payment-store')->middleware('userRolePermission:fees.add-fees-payment');
-        Route::get('single-payment-view/{id}/{type}', [FeesController::class, 'singlePaymentView'])->name('fees.single-payment-view');
-        Route::get('add-fees-payment/{id}', [FeesController::class, 'addFeesPayment'])->name('fees.add-fees-payment')->middleware('userRolePermission:fees.add-fees-payment');
+        Route::get('single-payment-view/{id}/{type}', [FeesController::class, 'singlePaymentView'])->name('fees.single-payment-view')->middleware('opaque.id');
+        Route::get('add-fees-payment/{id}', [FeesController::class, 'addFeesPayment'])->name('fees.add-fees-payment')->middleware('userRolePermission:fees.add-fees-payment')->middleware('opaque.id');
         /* Correcting a wrongly-recorded payment. POST, not GET: the old route was a
            plain link, so anything that follows links - a prefetch, a crawler, a
            mistaken double-click - could remove a receipt. Super admin only, enforced
            inside FeesOverrideController, because role 1 is let past
            userRolePermission by design and a permission row would gate every role
            except the one this has to be restricted to. */
-        Route::post('void-payment/{id}', [FeesOverrideController::class, 'voidPayment'])->name('fees.void-payment');
+        Route::post('void-payment/{id}', [FeesOverrideController::class, 'voidPayment'])->name('fees.void-payment')->middleware('opaque.id');
         Route::post('override-invoice-status', [FeesOverrideController::class, 'updateInvoiceStatus'])->name('fees.override-invoice-status');
         Route::get('fees-invoice-datatable', [FeesController::class, 'feesInvoiceDatatable'])->name('fees.fees-invoice-datatable');
 
@@ -74,9 +74,9 @@ Route::group(['middleware' => ['subdomain']], function () {
         Route::get('fees-report-datatable', [FeesReportController::class, 'feesReportDatatable'])->name('fees.fees-report-datatable')->middleware('userRolePermission:fees.payment-report');
 
         // Student
-        Route::get('student-fees-list/{id}', [StudentFeesController::class, 'studentFeesListParent'])->name('fees.student-fees-list-parent')->middleware('userRolePermission:fees.student-fees-list-parent');
+        Route::get('student-fees-list/{id}', [StudentFeesController::class, 'studentFeesListParent'])->name('fees.student-fees-list-parent')->middleware('userRolePermission:fees.student-fees-list-parent')->middleware('opaque.id');
         Route::get('student-fees-list', [StudentFeesController::class, 'studentFeesList'])->name('fees.student-fees-list')->middleware('userRolePermission:fees.student-fees-list');
-        Route::get('student-fees-payment/{id}', [StudentFeesController::class, 'studentAddFeesPayment'])->name('fees.student-fees-payment');
+        Route::get('student-fees-payment/{id}', [StudentFeesController::class, 'studentAddFeesPayment'])->name('fees.student-fees-payment')->middleware('opaque.id');
         Route::post('student-fees-payment-store', [StudentFeesController::class, 'studentFeesPaymentStore'])->name('fees.student-fees-payment-store');
 
         //Ajax Request

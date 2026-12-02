@@ -324,7 +324,7 @@
                                                                     @endif
                                                                     @if (userPermission('complaint_edit'))
                                                                         <a class="dropdown-item"
-                                                                            href="{{ url('complaint/' . @$complaint->id . '/edit') }}">@lang('common.edit')</a>
+                                                                            href="{{ route('complaint_edit', @$complaint->id) }}">@lang('common.edit')</a>
                                                                     @endif
                                                                     @if (userPermission('complaint_delete'))
                                                                         <a class="dropdown-item" data-toggle="modal"

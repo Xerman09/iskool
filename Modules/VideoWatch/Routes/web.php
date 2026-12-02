@@ -12,7 +12,7 @@
 */
 
 Route::group(['middleware' => ['auth', 'subdomain'], 'prefix' => 'videowatch'], function () {
-    Route::get('view/{id}', 'VideoWatchController@view');
+    Route::get('view/{id}', 'VideoWatchController@view')->middleware('opaque.id');
     Route::get('trace', 'VideoWatchController@traceData');
-    Route::get('view-log/{id}', 'VideoWatchController@watchLog');
+    Route::get('view-log/{id}', 'VideoWatchController@watchLog')->middleware('opaque.id');
 });

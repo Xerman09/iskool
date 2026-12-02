@@ -64,19 +64,19 @@ Route::group(['middleware' => []], function () {
 
 
 
-    Route::get('view/single/notification/{id}', 'SmNotificationController@viewSingleNotification')->name('view-single-notification')->where('id', '[0-9]+');
+    Route::get('view/single/notification/{id}', 'SmNotificationController@viewSingleNotification')->name('view-single-notification')->where('id', '[0-9A-Za-z]+')->middleware('opaque.id');
 
-    Route::get('view/all/notification/{id}', 'SmNotificationController@viewAllNotification')->name('view/all/notification')->where('id', '[0-9]+');
-    Route::get('notification-show/{id}', 'SmNotificationController@udpateNotification')->name('notification-show');
+    Route::get('view/all/notification/{id}', 'SmNotificationController@viewAllNotification')->name('view/all/notification')->where('id', '[0-9A-Za-z]+')->middleware('opaque.id');
+    Route::get('notification-show/{id}', 'SmNotificationController@udpateNotification')->name('notification-show')->middleware('opaque.id');
     Route::get('all-notification', 'SmNotificationController@allNotification')->name('all-notification');
 
-    Route::get('view/notice/{id}', 'HomeController@viewNotice')->where('id', '[0-9]+')->where('id', '[0-9]+')->name('view-notice');
+    Route::get('view/notice/{id}', 'HomeController@viewNotice')->where('id', '[0-9A-Za-z]+')->where('id', '[0-9A-Za-z]+')->name('view-notice')->middleware('opaque.id');
     // update password
 
 
     Route::post('admin-change-password', 'HomeController@updatePassowrdStore')->name('updatePassowrdStore'); //InfixPro Version
 
-    Route::get('download-uploaded-content/{id}/{student_id}', 'Student\SmStudentPanelController@downloadHomeWorkContent')->name('downloadHomeWorkContent');
+    Route::get('download-uploaded-content/{id}/{student_id}', 'Student\SmStudentPanelController@downloadHomeWorkContent')->name('downloadHomeWorkContent')->middleware('opaque.id:id,student_id');
 
     Route::post('/pay-with-paystack', 'Student\SmFeesController@redirectToGateway')->name('pay-with-paystack');
 
@@ -89,14 +89,14 @@ Route::group(['middleware' => []], function () {
         Route::get('customer-purchases', 'Customer\SmCustomerPanelController@customerPurchases');
     });
 
-    Route::get('student-transport-view-modal/{r_id}/{v_id}', ['as' => 'student_transport_view_modal', 'uses' => 'Student\SmStudentPanelController@studentTransportViewModal']);
+    Route::get('student-transport-view-modal/{r_id}/{v_id}', ['as' => 'student_transport_view_modal', 'uses' => 'Student\SmStudentPanelController@studentTransportViewModal'])->middleware('opaque.id:r_id,v_id');
 
     //Install for Demo
     // Route::post('/verified-code', 'InstallController@verifiedCodeStore')->name('verifiedCodeStore');
 
     //for localization
     Route::get('locale/{locale}', 'Admin\SystemSettings\SmSystemSettingController@changeLocale');
-    Route::get('change-language/{id}', 'Admin\SystemSettings\SmSystemSettingController@changeLanguage')->name('change-language');
+    Route::get('change-language/{id}', 'Admin\SystemSettings\SmSystemSettingController@changeLanguage')->name('change-language')->middleware('opaque.id');
 
 
     Route::get('verify/', 'VerifyController@index');
@@ -107,52 +107,52 @@ Route::group(['middleware' => []], function () {
     Route::get('/news', 'SmNewsController@index')->name('news_index');
     Route::post('/news-store', 'SmNewsController@store')->name('store_news')->middleware('userRolePermission:store_news');
     Route::post('/news-update', 'SmNewsController@update')->name('update_news')->middleware('userRolePermission:edit-news');
-    Route::get('newsDetails/{id}', 'SmNewsController@newsDetails')->name('newsDetails')->middleware('userRolePermission:newsDetails');
-    Route::get('for-delete-news/{id}', 'SmNewsController@forDeleteNews')->name('for-delete-news')->middleware('userRolePermission:for-delete-news');
+    Route::get('newsDetails/{id}', 'SmNewsController@newsDetails')->name('newsDetails')->middleware('userRolePermission:newsDetails')->middleware('opaque.id');
+    Route::get('for-delete-news/{id}', 'SmNewsController@forDeleteNews')->name('for-delete-news')->middleware('userRolePermission:for-delete-news')->middleware('opaque.id');
     Route::get('news-comment-list', 'Admin\FrontSettings\SmNewsController@commentList')->name('news-comment-list')->middleware('userRolePermission:news-comment-list');
     Route::get('news-comment-list-datatable', 'Admin\FrontSettings\SmNewsController@commentListDatatable')->name('news-comment-list-datatable');
     Route::post('news-comment-update', 'Admin\FrontSettings\SmNewsController@commentUpdate')->name('news-comment-update');
     Route::post('news-comment-delete', 'Admin\FrontSettings\SmNewsController@commentDelete')->name('news-comment-delete')->middleware('userRolePermission:news-comment-delete');
-    Route::get('news-comment-status/{id}/{news_id}/{type}', 'Admin\FrontSettings\SmNewsController@commentStatus')->name('news-comment-status')->middleware('userRolePermission:news-comment-status');
-    Route::get('news-comment-status-backend/{id}', 'Admin\FrontSettings\SmNewsController@commentStatusBackend')->name('news-comment-status-backend')->middleware('userRolePermission:news-comment-status');
-    Route::get('delete-news/{id}', 'SmNewsController@delete')->name('delete-news');
-    Route::get('edit-news/{id}', 'SmNewsController@edit')->name('edit-news')->middleware('userRolePermission:edit-news');
+    Route::get('news-comment-status/{id}/{news_id}/{type}', 'Admin\FrontSettings\SmNewsController@commentStatus')->name('news-comment-status')->middleware('userRolePermission:news-comment-status')->middleware('opaque.id:id,news_id');
+    Route::get('news-comment-status-backend/{id}', 'Admin\FrontSettings\SmNewsController@commentStatusBackend')->name('news-comment-status-backend')->middleware('userRolePermission:news-comment-status')->middleware('opaque.id');
+    Route::get('delete-news/{id}', 'SmNewsController@delete')->name('delete-news')->middleware('opaque.id');
+    Route::get('edit-news/{id}', 'SmNewsController@edit')->name('edit-news')->middleware('userRolePermission:edit-news')->middleware('opaque.id');
 
     Route::get('news-category', 'SmNewsController@newsCategory')->name('news-category')->middleware('userRolePermission:news-category');
     Route::post('/news-category-store', 'SmNewsController@storeCategory')->name('store_news_category')->middleware('userRolePermission:store_news_category');
     Route::post('/news-category-update', 'SmNewsController@updateCategory')->name('update_news_category')->middleware('userRolePermission:edit-news-category');
-    Route::get('for-delete-news-category/{id}', 'SmNewsController@forDeleteNewsCategory')->name('for-delete-news-category')->middleware('userRolePermission:for-delete-news-category');
-    Route::get('delete-news-category/{id}', 'SmNewsController@deleteCategory')->name('delete-news-category');
-    Route::get('edit-news-category/{id}', 'SmNewsController@editCategory')->name('edit-news-category')->middleware('userRolePermission:edit-news-category');
+    Route::get('for-delete-news-category/{id}', 'SmNewsController@forDeleteNewsCategory')->name('for-delete-news-category')->middleware('userRolePermission:for-delete-news-category')->middleware('opaque.id');
+    Route::get('delete-news-category/{id}', 'SmNewsController@deleteCategory')->name('delete-news-category')->middleware('opaque.id');
+    Route::get('edit-news-category/{id}', 'SmNewsController@editCategory')->name('edit-news-category')->middleware('userRolePermission:edit-news-category')->middleware('opaque.id');
 
-    Route::get('view-news-category/{id}', 'SmNewsController@viewNewsCategory')->name('view-news-category');
+    Route::get('view-news-category/{id}', 'SmNewsController@viewNewsCategory')->name('view-news-category')->middleware('opaque.id');
 
     //For course module
     Route::get('course-category', 'SmCourseController@courseCategory')->name('course-category')->middleware('userRolePermission:course-category');
     Route::post('store-course-category', 'SmCourseController@storeCourseCategory')->name('store-course-category')->middleware('userRolePermission:store-course-category');
-    Route::get('edit-course-category/{id}', 'SmCourseController@editCourseCategory')->name('edit-course-category')->middleware('userRolePermission:edit-course-category');
+    Route::get('edit-course-category/{id}', 'SmCourseController@editCourseCategory')->name('edit-course-category')->middleware('userRolePermission:edit-course-category')->middleware('opaque.id');
     Route::post('update-course-category', 'SmCourseController@updateCourseCategory')->name('update-course-category')->middleware('userRolePermission:edit-course-category');
-    Route::post('delete-course-category/{id}', 'SmCourseController@deleteCourseCategory')->name('delete-course-category')->middleware('userRolePermission:delete-course-category');
+    Route::post('delete-course-category/{id}', 'SmCourseController@deleteCourseCategory')->name('delete-course-category')->middleware('userRolePermission:delete-course-category')->middleware('opaque.id');
 
-    Route::get('view-course-category/{id}', 'SmCourseController@viewCourseCategory')->name('view-course-category');
+    Route::get('view-course-category/{id}', 'SmCourseController@viewCourseCategory')->name('view-course-category')->middleware('opaque.id');
 
     Route::get('course-list', 'SmCourseController@index')->name('course-list')->middleware('userRolePermission:course-list');
     Route::post('/course-store', 'SmCourseController@store')->name('store_course')->middleware('userRolePermission:store_course');
     Route::post('/course-update', 'SmCourseController@update')->name('update_course')->middleware('userRolePermission:edit-course');
-    Route::get('for-delete-course/{id}', 'SmCourseController@forDeleteCourse')->name('for-delete-course')->middleware('userRolePermission:for-delete-course');
-    Route::get('delete-course/{id}', 'SmCourseController@destroy')->name('delete-course')->middleware('userRolePermission:delete-course');
-    Route::get('edit-course/{id}', 'SmCourseController@edit')->name('edit-course')->middleware('userRolePermission:edit-course');
-    Route::get('course-Details-admin/{id}', 'SmCourseController@courseDetails')->name('course-Details-admin')->middleware('userRolePermission:course-Details-admin');
+    Route::get('for-delete-course/{id}', 'SmCourseController@forDeleteCourse')->name('for-delete-course')->middleware('userRolePermission:for-delete-course')->middleware('opaque.id');
+    Route::get('delete-course/{id}', 'SmCourseController@destroy')->name('delete-course')->middleware('userRolePermission:delete-course')->middleware('opaque.id');
+    Route::get('edit-course/{id}', 'SmCourseController@edit')->name('edit-course')->middleware('userRolePermission:edit-course')->middleware('opaque.id');
+    Route::get('course-Details-admin/{id}', 'SmCourseController@courseDetails')->name('course-Details-admin')->middleware('userRolePermission:course-Details-admin')->middleware('opaque.id');
 
     //for testimonial
 
     Route::get('/testimonial', 'SmTestimonialController@index')->name('testimonial_index')->middleware('userRolePermission:testimonial_index');
     Route::post('/testimonial-store', 'SmTestimonialController@store')->name('store_testimonial')->middleware('userRolePermission:store_testimonial');
     Route::post('/testimonial-update', 'SmTestimonialController@update')->name('update_testimonial')->middleware('userRolePermission:edit-testimonial');
-    Route::get('testimonial-details/{id}', 'SmTestimonialController@testimonialDetails')->name('testimonial-details')->middleware('userRolePermission:testimonial-details');
-    Route::get('for-delete-testimonial/{id}', 'SmTestimonialController@forDeleteTestimonial')->name('for-delete-testimonial')->middleware('userRolePermission:for-delete-testimonial');
-    Route::get('delete-testimonial/{id}', 'SmTestimonialController@delete')->name('delete-testimonial');
-    Route::get('edit-testimonial/{id}', 'SmTestimonialController@edit')->name('edit-testimonial')->middleware('userRolePermission:edit-testimonial');
+    Route::get('testimonial-details/{id}', 'SmTestimonialController@testimonialDetails')->name('testimonial-details')->middleware('userRolePermission:testimonial-details')->middleware('opaque.id');
+    Route::get('for-delete-testimonial/{id}', 'SmTestimonialController@forDeleteTestimonial')->name('for-delete-testimonial')->middleware('userRolePermission:for-delete-testimonial')->middleware('opaque.id');
+    Route::get('delete-testimonial/{id}', 'SmTestimonialController@delete')->name('delete-testimonial')->middleware('opaque.id');
+    Route::get('edit-testimonial/{id}', 'SmTestimonialController@edit')->name('edit-testimonial')->middleware('userRolePermission:edit-testimonial')->middleware('opaque.id');
 
     // Contact us
     Route::get('contact-page', 'SmFrontendController@conpactPage')->name('conpactPage')->middleware('userRolePermission:conpactPage');
@@ -161,7 +161,7 @@ Route::group(['middleware' => []], function () {
 
     // contact message
     Route::get('contact-message', 'SmFrontendController@contactMessage')->name('contactMessage')->middleware('userRolePermission:contactMessage');
-    Route::get('delete-message/{id}', 'SmFrontendController@deleteMessage')->name('delete-message')->middleware('userRolePermission:delete-message');
+    Route::get('delete-message/{id}', 'SmFrontendController@deleteMessage')->name('delete-message')->middleware('userRolePermission:delete-message')->middleware('opaque.id');
 
     // News route start
     // Route::get('news-heading-update', 'SmFrontendController@newsHeading')->name('news-heading-update')->middleware('userRolePermission:news-heading-update');
@@ -192,9 +192,9 @@ Route::group(['middleware' => []], function () {
     // social media
     Route::get('social-media', 'SmFrontendController@socialMedia')->name('social-media')->middleware('userRolePermission:social-media');
     Route::post('social-media-store', 'SmFrontendController@socialMediaStore')->name('social-media-store');
-    Route::get('social-media-edit/{id}', 'SmFrontendController@socialMediaEdit')->name('social-media-edit');
+    Route::get('social-media-edit/{id}', 'SmFrontendController@socialMediaEdit')->name('social-media-edit')->middleware('opaque.id');
     Route::post('social-media-update', 'SmFrontendController@socialMediaUpdate')->name('social-media-update');
-    Route::get('social-media-delete/{id}', 'SmFrontendController@socialMediaDelete')->name('social-media-delete');
+    Route::get('social-media-delete/{id}', 'SmFrontendController@socialMediaDelete')->name('social-media-delete')->middleware('opaque.id');
 
     // Header Menu Manager
     Route::get('header-menu-manager', 'SmFrontendController@headerMenuManager')->name('header-menu-manager')->middleware('userRolePermission:header-menu-manager');
@@ -206,11 +206,11 @@ Route::group(['middleware' => []], function () {
     // Pages
     Route::get('create-page', 'SmFrontendController@createPage')->name('create-page')->middleware('userRolePermission:656');
     Route::post('save-page-data', 'SmFrontendController@savePageData')->name('save-page-data')->middleware('userRolePermission:save-page-data');
-    Route::get('edit-page/{id}', 'SmFrontendController@editPage')->name('edit-page')->middleware('userRolePermission:edit-page');
+    Route::get('edit-page/{id}', 'SmFrontendController@editPage')->name('edit-page')->middleware('userRolePermission:edit-page')->middleware('opaque.id');
     Route::post('update-page-data', 'SmFrontendController@updatePageData')->name('update-page-data')->middleware('userRolePermission:edit-page');
     Route::get('view-page/{slug}', 'SmFrontendController@viewPage')->name('view-page');
     Route::get('page-list', 'SmFrontendController@pageList')->name('page-list')->middleware('userRolePermission:page-list');
-    Route::post('delete-page/{id}', 'SmFrontendController@deletePage')->name('delete-page')->middleware('userRolePermission:delete-page');
+    Route::post('delete-page/{id}', 'SmFrontendController@deletePage')->name('delete-page')->middleware('userRolePermission:delete-page')->middleware('opaque.id');
     Route::get('download-header-image/{file_name}', function ($file_name = null) {
         $file = public_path() . '/uploads/pages/' . $file_name;
         if (file_exists($file)) {
@@ -245,14 +245,14 @@ Route::group(['middleware' => []], function () {
     Route::get('manage-currency', 'Admin\SystemSettings\SmSystemSettingController@manageCurrency')->name('manage-currency')->middleware('userRolePermission:manage-currency');
     Route::post('currency-store', 'Admin\SystemSettings\SmSystemSettingController@storeCurrency')->name('currency-store')->middleware('userRolePermission:currency-store');
     Route::post('currency-update', 'Admin\SystemSettings\SmSystemSettingController@storeCurrencyUpdate')->name('currency-update')->middleware('userRolePermission:currency_edit');
-    Route::get('manage-currency/edit/{id}', 'Admin\SystemSettings\SmSystemSettingController@manageCurrencyEdit')->name('currency_edit')->middleware('userRolePermission:currency_edit');
-    Route::get('manage-currency/delete/{id}', 'Admin\SystemSettings\SmSystemSettingController@manageCurrencyDelete')->name('currency_delete')->middleware('userRolePermission:currency_delete');
+    Route::get('manage-currency/edit/{id}', 'Admin\SystemSettings\SmSystemSettingController@manageCurrencyEdit')->name('currency_edit')->middleware('userRolePermission:currency_edit')->middleware('opaque.id');
+    Route::get('manage-currency/delete/{id}', 'Admin\SystemSettings\SmSystemSettingController@manageCurrencyDelete')->name('currency_delete')->middleware('userRolePermission:currency_delete')->middleware('opaque.id');
     Route::get('system-destroyed-by-authorized', 'Admin\SystemSettings\SmSystemSettingController@systemDestroyedByAuthorized')->name('systemDestroyedByAuthorized');
 
-    Route::post('student-update-pic/{id}', ['as' => 'student_update_pic', 'uses' => 'SmStudentAdmissionController@studentUpdatePic']);
+    Route::post('student-update-pic/{id}', ['as' => 'student_update_pic', 'uses' => 'SmStudentAdmissionController@studentUpdatePic'])->middleware('opaque.id');
     Route::post('student-document-delete', ['as' => 'student_document_delete', 'uses' => 'SmStudentAdmissionController@deleteStudentDocument']);
     Route::post('staff-document-delete', ['as' => 'staff-document-delete', 'uses' => 'SmStaffController@deleteStaffDoc']);
-    Route::get('view-leave-details-apply/{id}', 'Admin\Leave\SmLeaveRequestController@viewLeaveDetails')->name('view-leave-details-apply');
+    Route::get('view-leave-details-apply/{id}', 'Admin\Leave\SmLeaveRequestController@viewLeaveDetails')->name('view-leave-details-apply')->middleware('opaque.id');
 
     Route::group(['middleware' => ['auth']], function () {
         Route::get('theme-style-active', 'Admin\SystemSettings\SmSystemSettingController@themeStyleActive');
@@ -323,7 +323,7 @@ Route::group(['middleware' => []], function () {
         Route::get('/dashboard', 'HomeController@dashboard')->name('dashboard');
         Route::get('ajax-get-login-access', 'SmAuthController@getLoginAccess');
 
-        Route::get('class-routine/print/{class_id}/{section_id}', 'Admin\Academics\SmClassRoutineNewController@classRoutinePrint')->name('classRoutinePrint');
+        Route::get('class-routine/print/{class_id}/{section_id}', 'Admin\Academics\SmClassRoutineNewController@classRoutinePrint')->name('classRoutinePrint')->middleware('opaque.id:class_id,section_id');
     });
 
     Route::get('paypal-return-status', 'SmCollectFeesByPaymentGateway@getPaymentStatus');
@@ -357,14 +357,14 @@ Route::group(['middleware' => []], function () {
         $routes->get('speech-slider/{id}', 'singleSpeechSlider')->name('speech-slider')->where('id', '[0-9]+');
         $routes->get('all-course-list', 'courseList')->name('all-course-list');
         $routes->get('single-course-details/{id}', 'singleCourseDetail')->name('single-course-details');
-        $routes->get('frontend-single-student-details/{id}', 'frontendSingleStudentDetails')->name('frontend-single-student-details');
+        $routes->get('frontend-single-student-details/{id}', 'frontendSingleStudentDetails')->name('frontend-single-student-details')->middleware('opaque.id');
         $routes->get('archive-list', 'archiveList')->name('archive-list');
         $routes->get('archive-year-filter', 'archiveYearFilter')->name('archive-year-filter');
         $routes->post('load-more-archive-list', 'loadMoreArchiveList')->name('load-more-archive-list');
         $routes->get('book-a-visit', 'bookAVisit')->name('book-a-visit');
         $routes->post('book-a-visit-store', 'bookAVisitStore')->name('book-a-visit-store');
-        $routes->get('donor-details/{id}', 'donorDetails')->name('donor-details');
-        $routes->get('staff-details/{id}', 'staffDetails')->name('staff-details');
+        $routes->get('donor-details/{id}', 'donorDetails')->name('donor-details')->middleware('opaque.id');
+        $routes->get('staff-details/{id}', 'staffDetails')->name('staff-details')->middleware('opaque.id');
         $routes->middleware(['auth', 'subdomain'])->group(function ($routes) {
             $routes->post('store-news-comment', 'storeNewsComment')->name('store-news-comment');
         });

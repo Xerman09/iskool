@@ -4,8 +4,8 @@ use Illuminate\Support\Facades\Route;
 Route::group(['middleware' => ['XSS', 'subdomain']], function () {
     Route::group(['middleware' => ['AlumniMIddleware']], function () {
         Route::get('alumni-dashboard', 'Alumni\AlumniPanelController@alumniDashboard')->name('alumni-dashboard');
-        Route::get('view-event/{id}', 'Alumni\AlumniPanelController@viewEvent')->name('alumni-view-event');
-        Route::get('view-document/{id}', 'Alumni\AlumniPanelController@viewDocument')->name('alumni-view-document');
+        Route::get('view-event/{id}', 'Alumni\AlumniPanelController@viewEvent')->name('alumni-view-event')->middleware('opaque.id');
+        Route::get('view-document/{id}', 'Alumni\AlumniPanelController@viewDocument')->name('alumni-view-document')->middleware('opaque.id');
         Route::get('student-profile-alumni', 'Alumni\AlumniPanelController@studentProfile')->name('alumni-student-profile');
 
     });

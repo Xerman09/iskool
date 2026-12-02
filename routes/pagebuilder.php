@@ -36,22 +36,22 @@ $page->group(function () {
     Route::post('pages', 'store')->name('page.store');
     Route::put('pages/{page}', 'update')->name('page.update');
     Route::get('pages/create', 'create')->name('page.create');
-    Route::delete('pages/delete/{id}', 'destroy')->name('page.delete');
+    Route::delete('pages/delete/{id}', 'destroy')->name('page.delete')->middleware('opaque.id');
     Route::post('status/update', 'statusUpdate')->name('page.status-update');
 });
 
 $pBuilder->group(function () {
     Route::get('header/build', 'header')->name('pagebuilder.header');
     Route::get('footer/build', 'footer')->name('pagebuilder.footer');
-    Route::get('pages/{id}/build', 'build')->name('pagebuilder.build');
-    Route::post('pages/{id}/store', 'storeComponentData');
+    Route::get('pages/{id}/build', 'build')->name('pagebuilder.build')->middleware('opaque.id');
+    Route::post('pages/{id}/store', 'storeComponentData')->middleware('opaque.id');
     Route::post('get-section-settings', 'getSettings');
     Route::post('set-section-settings', 'setSectionSettings');
     Route::post('set-page-settings', 'setPageSettings');
     Route::post('get-section-html', 'getPageSectionHtml');
 });
 
-Route::get('pages/{id}/iframe', [PageBuilderController::class, 'iframe'])->name('pagebuilder.iframe');
+Route::get('pages/{id}/iframe', [PageBuilderController::class, 'iframe'])->name('pagebuilder.iframe')->middleware('opaque.id');
 
 
 Route::fallback(function () {

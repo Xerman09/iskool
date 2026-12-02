@@ -90,7 +90,10 @@ class Kernel extends HttpKernel
         'testExam' => \Modules\OnlineExam\Http\Middleware\TestExamMiddleware::class,
         '2fa' => \App\Http\Middleware\TwoFactorMiddleware::class,
         'fees_due_check' => \App\Http\Middleware\FeesDueCheckMiddleware::class,
-        'ThemeCheckMiddleware'=> ThemeCheckMiddleware::class
+        'ThemeCheckMiddleware'=> ThemeCheckMiddleware::class,
+        'own.student' => \App\Http\Middleware\StudentAccessOnly::class,
+        'own.leave' => \App\Http\Middleware\OwnLeaveRequestOnly::class,
+        'opaque.id' => \App\Http\Middleware\DecodePublicId::class
 
     ];
 }

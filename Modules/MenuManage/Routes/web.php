@@ -34,7 +34,7 @@ Route::prefix('sidebar-manager')->middleware(['auth', 'subdomain', 'userRolePerm
     Route::get('/', 'SidebarManagerController@index')->name('sidebar-manager.index');
     //section store
     Route::post('/section/store', 'SidebarManagerController@sectionStore')->name('sidebar-manager.section.store');
-    Route::get('/section-edit-form/{id}', 'SidebarManagerController@sectionEditForm')->name('sidebar-manager.section-edit-form');
+    Route::get('/section-edit-form/{id}', 'SidebarManagerController@sectionEditForm')->name('sidebar-manager.section-edit-form')->middleware('opaque.id');
     Route::post('/section-update', 'SidebarManagerController@sectionUpdate')->name('sidebar-manager.section-update');
 
     Route::post('/section/menu-store', 'SidebarManagerController@menuStore')->name('sidebar-manager.menu-store');

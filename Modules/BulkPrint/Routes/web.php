@@ -25,7 +25,7 @@ Route::group(['middleware' => ['subdomain']], function () {
         Route::get('ajaxIdCard', ['as' => 'ajaxIdCard', 'uses' => 'BulkPrintController@ajaxIdCard']);
         Route::get('ajaxRoleIdCard', ['as' => 'ajaxRoleIdCard', 'uses' => 'BulkPrintController@ajaxRoleIdCard']);
 
-        Route::get('bulk-generate-certificate-print/{user_id}/{certificate_id}', ['as' => 'bulk-s-certificate-print', 'uses' => 'BulkPrintController@bulkGenerateCertificatePrint']);
+        Route::get('bulk-generate-certificate-print/{user_id}/{certificate_id}', ['as' => 'bulk-s-certificate-print', 'uses' => 'BulkPrintController@bulkGenerateCertificatePrint'])->middleware('opaque.id:user_id,certificate_id');
 
         Route::get('fees-invoice-bulk-print', ['as' => 'fees-invoice-bulk-print', 'uses' => 'BulkPrintController@feesInvoiceBulkPrint'])->middleware('userRolePermission:fees-invoice-bulk-print');
         Route::post('fees-invoice-bulk-print-search', ['as' => 'fees-invoice-bulk-print-search', 'uses' => 'BulkPrintController@feesInvoiceBulkPrintSearch']);

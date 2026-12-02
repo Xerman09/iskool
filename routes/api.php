@@ -496,8 +496,8 @@ Route::group(['middleware' => ['XSS', 'auth:api', 'json.response'], 'as' => 'api
     Route::get('student-apply-leave/{user_id}', 'api\ApiSmLeaveController@studentleaveApply');
     Route::post('student-apply-leave-store', 'api\ApiSmLeaveController@leaveStoreStudent');
     Route::get('school/{school_id}/student-apply-leave', 'Parent\SmParentPanelController@saas_leaveApply');
-    Route::get('student-view-leave-details-apply/{id}', 'Parent\SmParentPanelController@viewLeaveDetails');
-    Route::get('student-apply-leave-edit/{id}', 'Parent\SmParentPanelController@parentLeaveEdit');
+    Route::get('student-view-leave-details-apply/{id}', 'Parent\SmParentPanelController@viewLeaveDetails')->middleware('own.leave');
+    Route::get('student-apply-leave-edit/{id}', 'Parent\SmParentPanelController@parentLeaveEdit')->middleware('own.leave');
     Route::post('student-apply-leave-update', 'Parent\SmParentPanelController@update');
     // Route::post('student-apply-leave-store', 'Parent\SmParentPanelController@leaveStore');
     Route::get('student-delete-apply-leave/{id}', 'Parent\SmParentPanelController@DeleteLeave');
@@ -1002,17 +1002,17 @@ Route::group(['middleware' => ['XSS', 'auth:api', 'json.response'], 'as' => 'api
 
     Route::get('child-list/{id}', 'api\ApiSmParentPanelController@childListApi');
     Route::get('school/{school_id}/child-list/{id}', 'api\ApiSmParentPanelController@saas_childListApi');
-    Route::get('child-info/{id}', 'SmApiController@childProfileApi');
-    Route::get('school/{school_id}/child-info/{id}', 'SmApiController@saas_childProfileApi');
-    Route::get('child-fees/{id}', 'SmApiController@collectFeesChildApi');
-    Route::get('school/{school_id}/child-fees/{id}', 'SmApiController@saas_collectFeesChildApi');
-    Route::get('child-class-routine/{id}', 'SmApiController@classRoutineApi');
-    Route::get('school/{school_id}/child-class-routine/{id}', 'SmApiController@saas_classRoutineApi');
-    Route::get('child-homework/{id}', 'SmApiController@childHomework');
-    Route::get('school/{school_id}/child-homework/{id}', 'SmApiController@saas_childHomework');
+    Route::get('child-info/{id}', 'SmApiController@childProfileApi')->middleware('own.student');
+    Route::get('school/{school_id}/child-info/{id}', 'SmApiController@saas_childProfileApi')->middleware('own.student');
+    Route::get('child-fees/{id}', 'SmApiController@collectFeesChildApi')->middleware('own.student');
+    Route::get('school/{school_id}/child-fees/{id}', 'SmApiController@saas_collectFeesChildApi')->middleware('own.student');
+    Route::get('child-class-routine/{id}', 'SmApiController@classRoutineApi')->middleware('own.student');
+    Route::get('school/{school_id}/child-class-routine/{id}', 'SmApiController@saas_classRoutineApi')->middleware('own.student');
+    Route::get('child-homework/{id}', 'SmApiController@childHomework')->middleware('own.student');
+    Route::get('school/{school_id}/child-homework/{id}', 'SmApiController@saas_childHomework')->middleware('own.student');
 
-    Route::get('child-attendance/{id}/{record_id}', 'SmApiController@childAttendanceAPI');
-    Route::get('school/{school_id}/child-attendance/{id}/{record_id}', 'SmApiController@saas_childAttendanceAPI');
+    Route::get('child-attendance/{id}/{record_id}', 'SmApiController@childAttendanceAPI')->middleware('own.student');
+    Route::get('school/{school_id}/child-attendance/{id}/{record_id}', 'SmApiController@saas_childAttendanceAPI')->middleware('own.student');
 
     Route::get('childInfo/{id}', 'api\ApiSmParentPanelController@childInfo');
     Route::get('school/{school_id}/childInfo/{id}', 'api\ApiSmParentPanelController@saas_childInfo');
